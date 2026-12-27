@@ -103,7 +103,7 @@ export function detailTextures(): DetailTextures {
 /** Matted winter turf seen from above: RGB albedo (sRGB), A height. Drawn blade by blade, wrapping at the edges. */
 export function turfTexture(): THREE.CanvasTexture {
   const S = 1024, c = document.createElement('canvas'); c.width = c.height = S;
-  const g = c.getContext('2d')!, r = rng(4242);
+  const g = c.getContext('2d', { willReadFrequently: true })!, r = rng(4242);
   g.fillStyle = '#3a2b20'; g.fillRect(0, 0, S, S);
   for (let i = 0; i < 900; i++) {
     g.fillStyle = `hsla(${22 + r() * 16},${28 + r() * 18}%,${10 + r() * 14}%,.35)`;

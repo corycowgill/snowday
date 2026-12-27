@@ -5,7 +5,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="icon" href="data:," />
 <title>Snow Big Deal</title>
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#2b1b4a}canvas{display:block;width:100vw;height:100vh;outline:none;touch-action:none}</style>
+<style>#intro{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000;transition:opacity .6s}html,body{margin:0;height:100%;overflow:hidden;background:#2b1b4a}canvas{display:block;width:100vw;height:100vh;outline:none;touch-action:none}</style>
 </head>
-<body><canvas id="game" tabindex="0"></canvas><script type="module" src="/src/main.ts"></script></body>
+<body><canvas id="game" tabindex="0"></canvas><script>
+// The studio intro. A real <video>, started before any game code arrives: the browser keeps it moving while the game's
+// thread is busy building the yard. Any key, click or pad button skips it. ?nointro leaves it out, and so does ?debug unless ?intro.
+var introOn; window.__introOn = new Promise(function (r) { introOn = r; }); // the picture is moving (or never will be): start the heavy work
+window.__intro = new Promise(function (resolve) {
+  var q = new URLSearchParams(location.search);
+  if (q.has('nointro') || (q.has('debug') && !q.has('intro'))) { introOn(); return resolve(); }
+  var v = document.createElement('video'), over = false, poll, limit, evs = ['keydown', 'pointerdown'];
+  function end() {
+    if (over) return; over = true; introOn(); clearInterval(poll); clearTimeout(limit);
+    evs.forEach(function (e) { removeEventListener(e, skip, true); });
+    v.style.opacity = 0; v.style.pointerEvents = 'none';
+    setTimeout(function () { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); }, 650); resolve();
+  }
+  function skip(e) { e.stopPropagation(); if (e.key !== 'Tab' && !e.repeat) end(); }
+  v.id = 'intro'; v.playsInline = true; v.onplaying = function () { requestAnimationFrame(introOn); }; setTimeout(introOn, 1500); v.preload = 'auto'; v.onended = v.onerror = end; v.src = 'video/hallucinated-intro.mp4';
+  document.body.appendChild(v);
+  evs.forEach(function (e) { addEventListener(e, skip, true); });
+  poll = setInterval(function () { [].forEach.call(navigator.getGamepads ? navigator.getGamepads() : [], function (p) { if (p && p.buttons.some(function (b) { return b.pressed; })) end(); }); }, 60);
+  limit = setTimeout(end, 9000); // a stalled download must never hold the game up
+  // it opens on flashing static: people who asked for less motion get the finished logo, held still
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { v.muted = true; v.onloadedmetadata = function () { v.currentTime = 3.2; setTimeout(end, 1800); }; return; }
+  // browsers refuse sound before the first click on a site: play it silent then
+  v.play().catch(function () { if (over) return; v.muted = true; v.play().catch(end); });
+});
+</script><script type="module" src="/src/main.ts"></script></body>
 </html>

@@ -14,6 +14,10 @@ import { loadSave } from './storage';
 
 const LOADING = ['Finding mittens', 'Letting it snow', 'Building a yard', 'Zipping up the coat'];
 const idle: UIInput = { x: -1, y: -1, down: false, pressed: false, released: false, wheel: 0, nav: { x: 0, y: 0 }, ok: false, back: false, device: 'keyboard' };
+const frame = () => new Promise<void>((f) => { requestAnimationFrame(() => f()); });
+/** Set by index.html: resolves when the studio intro has ended, was skipped, or could not play. */
+const intro = (window as unknown as { __intro?: Promise<void> }).__intro;
+
 /** The UI wants a model before there is a game to make one. */
 function bootModel(): HudModel {
   const save = loadSave();
@@ -47,28 +51,33 @@ export async function boot(canvas: HTMLCanvasElement): Promise<Game> {
     if (!kid.root.parent) render.scene.add(kid.root);
     ui.setLoading(0.75, 'Zipping up the coat');
     // bakes the sky's environment map; materials compiled without one would all have to compile again
-    render.update(1 / 60, model.day, sim.field, sim.player.pos); r.setRenderTarget(null);
+    render.update(1 / 60, model.day, sim.field, sim.player.pos); r.setRenderTarget(null); await frame();
     const snow = await createSnowView(render, world, bus);
     mark('snow');
     const audio = createAudio(bus);
     ui.setLoading(0.88, 'Practising the wave');
-    await new Promise((f) => requestAnimationFrame(f));
+    await frame();
     const game = new Game({ sim, render, world, kid, snow, ui, audio, bus } as Modules, canvas);
     game.toTitle();
     // every decoration in shot once, so opening the crate or the bag does not hitch
     const shelf = new Group(), c = render.camera;
     DECOR.forEach((d, i) => { const o = world.decorModel(d.id); o.position.set((i % 5) * 0.5 - 1, Math.floor(i / 5) * 0.4 - 0.6, -4); shelf.add(o); });
     c.updateMatrixWorld(); shelf.applyMatrix4(c.matrixWorld); render.scene.add(shelf);
+    // one tick without drawing: whatever the title adds to the scene is there to be compiled
+    const draw = render.render; render.render = () => {}; try { game.frame(1 / 60); } finally { render.render = draw; }
     await warm(render, ui); mark('warm');
-    // the first full frame builds shadow, post and photo programs: let it stall here, not under the title
-    game.resize(innerWidth, innerHeight, devicePixelRatio || 1); game.frame(1 / 60); render.scene.remove(shelf); await new Promise((f) => requestAnimationFrame(f));
+    // shadow and post programs only exist once something is drawn with them: one small step per screen frame
+    game.resize(innerWidth, innerHeight, devicePixelRatio || 1);
+    await render.warm((k) => { ui!.setLoading(0.92 + k * 0.07, 'Warming up'); return frame(); }); mark('warm passes');
+    await intro; // the title waits for the studio card, never the other way round
+    game.frame(1 / 60); render.scene.remove(shelf); await frame();
     mark('first frame'); ui.setLoading(1, 'Go!');
     removeEventListener('resize', size);
     return game;
   } finally { live = false; }
 }
 async function warm(render: RenderApi, ui: UIApi) {
-  ui.setLoading(0.95, 'Warming up');
+  ui.setLoading(0.9, 'Warming up');
   // Programs differ between the screen and a linear target. The scene is drawn into a linear one, so compile for that.
   // tools/boot-time.mjs shows what still links late.
   const r = render.renderer, rt = new WebGLRenderTarget(4, 4, { type: HalfFloatType });

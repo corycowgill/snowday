@@ -56,7 +56,7 @@ export const createUI: CreateUI = async (renderer) => {
   const api: UIExtra = {
     onAction: noop, onCue: noop, stats: { quads: 0, draws: 0, cpu: 0 }, update, render, resize,
     transition: (k, cb) => wipes.run(k, cb),
-    setLoading: (v, l) => { loading.prog = clamp01(v); if (l) loading.label.set(l); },
+    setLoading: (v, l) => loading.set(v, l),
     pose: (k, v = 0, d = 1) => { posed = !!k; if (k) wipes.pose(k, v, d); },
   };
   f.onMove = () => api.onCue(CUE.move); f.onSelect = () => api.onCue(CUE.select); f.onBack = () => api.onCue(CUE.back);

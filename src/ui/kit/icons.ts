@@ -83,7 +83,7 @@ export const SCENE_CELL = [40, 42, 44];
 export class IconSheet {
   readonly cv = new OffscreenCanvas(2048, 2048); readonly tex: THREE.CanvasTexture; private g: G; private jobs: (() => void)[] = [];
   constructor() {
-    this.g = this.cv.getContext('2d')!; this.tex = new THREE.CanvasTexture(this.cv as unknown as HTMLCanvasElement); this.tex.premultiplyAlpha = true; this.tex.generateMipmaps = true; this.tex.minFilter = THREE.LinearMipmapLinearFilter; this.tex.anisotropy = 4;
+    this.g = this.cv.getContext('2d', { willReadFrequently: true })!; this.tex = new THREE.CanvasTexture(this.cv as unknown as HTMLCanvasElement); this.tex.premultiplyAlpha = true; this.tex.generateMipmaps = true; this.tex.minFilter = THREE.LinearMipmapLinearFilter; this.tex.anisotropy = 4;
     const cell = (i: number, n: number, f: (g: G) => void) => this.jobs.push(() => { const g = this.g; g.save(); g.beginPath(); g.rect((i % 8) * 256, Math.floor(i / 8) * 256, 256 * n, 256 * n); g.clip(); g.translate((i % 8) * 256, Math.floor(i / 8) * 256); g.scale(2.56, 2.56); f(g); g.restore(); });
     for (const k in DRAW) { const f = DRAW[k as unknown as I]!; cell(+k, 1, (g) => { g.translate(4, 4); g.scale(0.92, 0.92); f(g); }); } SCENES.forEach((f, i) => cell(SCENE_CELL[i], 2, f));
   }

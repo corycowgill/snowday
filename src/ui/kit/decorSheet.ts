@@ -6,7 +6,7 @@ import { circ, sew } from './embroider';
 const FELT = ['#f2442e', '#ffb000', '#1f8a7c', '#7a6fc4', '#3f8fe0', '#ff8a5c'];
 export const decorCell = (id: string) => Math.max(0, DECOR.findIndex((d) => d.id === id));
 export async function loadDecorSheet(font: string): Promise<THREE.CanvasTexture> {
-  const cv = new OffscreenCanvas(2048, 2048), g = cv.getContext('2d')!, base = `${import.meta.env.BASE_URL}textures/ui-decor/`;
+  const cv = new OffscreenCanvas(2048, 2048), g = cv.getContext('2d', { willReadFrequently: true })!, base = `${import.meta.env.BASE_URL}textures/ui-decor/`;
   const fetchImg = async (u: string) => { try { const r = await fetch(u); if (!r.ok || !(r.headers.get('content-type') ?? '').startsWith('image')) return null; return await createImageBitmap(await r.blob()); } catch { return null; } };
   const imgs = await Promise.all(DECOR.map((d) => fetchImg(`${base}${d.id}.png`)));
   DECOR.forEach((d, i) => {

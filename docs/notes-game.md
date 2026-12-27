@@ -19,6 +19,7 @@ input → UI (with last frame's model) → phase logic and player intents → `s
 ## Rules worth knowing
 - The clock runs at 0.25x until the first proper ball in the tutorial, 0.7x during the rest of it, 0.45x with the bag open.
 - Strain lifts: holding works up to middling weights, steady taps (0.26-0.85 s apart) give extra heave. Out of stamina = comic drop.
+- While carrying, E puts the ball down only after 0.4 s without a press, because people keep tapping once the ball is up. A click within 0.35 s of drifting out of reach of the stack is ignored.
 - Placement aim: while carrying near a stack, look input moves the ball over the crown instead of turning the camera (35 %). Sway grows with effort and tiredness.
 - `sim.attachDecor` turns crown items toward the kid; the decorator corrects the roll so they face the snowman's front.
 - Losing pointer lock or focus pauses. If the browser refuses pointer lock, mouse look still works and the next press asks again.
@@ -31,9 +32,13 @@ input → UI (with last frame's model) → phase logic and player intents → `s
 - `node tools/mechanics.mjs` checks heavy lift, shave, ramp, powder, ice, pause, focus loss, forced photo, gamepad, restart leaks.
 - `node tools/balance.mjs` scores the ready-made snowmen on all three days. `node tools/boot-time.mjs` shows boot stages and late shader links. `node tools/gpu-check.mjs` tells whether WebGL works at all right now.
 - `/dev/game.html?phase=survival&day=2&hour=12&demo=good&dress=14` drops into any situation.
+- `node tools/lifts.mjs [url] [runs]` lifts and places a head with four key habits, near and far from the stack; also checks the kid is visible in every phase and that UI cues reach the bus.
 - `node tools/moments.mjs` takes a close look at every hands-on state (`shots/mom-*.png`).
 
 ## Loading
+- The studio intro is a `<video>` started by the inline script in `index.html`, the one DOM element besides the canvas: the browser keeps it moving while our thread is busy. Any key, click or pad button skips it; `?nointro` leaves it out, `?debug` too unless `?debug&intro`. The title waits for it.
+- Every 2D canvas we bake textures on uses `willReadFrequently`, which keeps it on the CPU. On the GPU the 15,000 grass blades of the turf texture froze the whole browser for 7 s.
+- `render.warm` draws the scene one material at a time, then each post pass, with a screen frame between. Check with `node tools/stalls.mjs` (gaps between our frames), `tools/first-links.mjs` (which shader blocks), `tools/gpu-trace.mjs` (GPU process) and `tools/intro-smooth.mjs` (what the screen really shows).
 - A program's key includes the output colour space of the bound target and whether `scene.environment` exists. So boot runs `render.update` once (bakes the sky) and compiles with a linear target bound. Without either, every material compiles twice.
 - Test browsers start with an empty shader cache, like a first-time player. Later visits are normally faster.
 

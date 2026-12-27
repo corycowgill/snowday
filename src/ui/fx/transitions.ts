@@ -10,7 +10,7 @@ const IN = 0.72, OUT = 0.72;
 
 /** Fern frost: brightness = how close to the rim a crystal starts, so growth is just a threshold. */
 function fernTexture(): THREE.CanvasTexture {
-  const w = 1280, h = 720, cv = new OffscreenCanvas(w, h), g = cv.getContext('2d')!, r = rng(9);
+  const w = 1280, h = 720, cv = new OffscreenCanvas(w, h), g = cv.getContext('2d', { willReadFrequently: true })!, r = rng(9);
   g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.lineCap = 'round'; g.globalCompositeOperation = 'lighten';
   const maxT = 640; let budget = 0;
   const grow = (x: number, y: number, a: number, len: number, t: number, wd: number, depth: number) => {

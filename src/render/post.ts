@@ -86,21 +86,22 @@ export function createPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
     bindDepth();
   }
 
-  function chain(dt: number, target: THREE.WebGLRenderTarget | null) {
+  /** Yields between passes, so the loading screen can spread a frame that still has shaders to build. */
+  function* passes(dt: number, target: THREE.WebGLRenderTarget | null, all = false): Generator<void> {
     renderer.setRenderTarget(sceneRT); renderer.clear(true, true, false); renderer.render(scene, camera);
-    let cur = sceneRT;
+    let cur = sceneRT; yield;
     const next = () => (cur === a ? b : a);
-    if (ao.enabled) { const o = next(); ao.render(renderer, cur, o, dt); cur = o; }
-    if (focusS > 0.01) { const o = next(); dofPass.render(renderer, cur, o, dt); cur = o; }
+    if (ao.enabled) { const o = next(); ao.render(renderer, cur, o, dt); cur = o; yield; }
+    if (focusS > 0.01 || all) { const o = next(); dofPass.render(renderer, cur, o, dt); cur = o; yield; }
     qBright.mat.uniforms.tIn.value = cur.texture; qBright.mat.uniforms.uExp.value = U.uExp.value;
-    qBright.render(renderer, bright); blur.render(renderer, bright, bright, dt);
+    qBright.render(renderer, bright); yield; blur.render(renderer, bright, bright, dt); yield;
     U.tBloom.value = blur.texture;
-    const on = lowSun > 0.02 && q !== 'low' && sunUv.z > 0;
+    const on = all || (lowSun > 0.02 && q !== 'low' && sunUv.z > 0);
     U.uShaftK.value = on ? lowSun * sunUv.z : 0;
     if (on) {
       uv.value.set(sunUv.x, sunUv.y);
       qShaft.mat.uniforms.uStep.value = 0; qShaft.mat.uniforms.tIn.value = null; qShaft.render(renderer, shaftA);
-      qShaft.mat.uniforms.uStep.value = 1; qShaft.mat.uniforms.tIn.value = shaftA.texture; qShaft.render(renderer, shaftB);
+      qShaft.mat.uniforms.uStep.value = 1; qShaft.mat.uniforms.tIn.value = shaftA.texture; qShaft.render(renderer, shaftB); yield;
     }
     U.tIn.value = cur.texture;
     if (q === 'high') qFinal.render(renderer, target);
@@ -110,6 +111,7 @@ export function createPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
     }
     renderer.setRenderTarget(target);
   }
+  function chain(dt: number, target: THREE.WebGLRenderTarget | null) { for (const _ of passes(dt, target)); }
 
   return {
     ao, uniforms: U,
@@ -131,6 +133,29 @@ export function createPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
       quietDenoise();
     },
     render(dt: number, w: number, h: number) { size(w * scale, h * scale); chain(dt, null); },
+    /** Draws the scene material by material and then each pass, waiting for `pause` in between: a first frame without the stall. */
+    async warm(w: number, h: number, pause: (done: number) => Promise<void>) {
+      size(w * scale, h * scale);
+      const all: [THREE.Object3D, number, boolean][] = [], kinds = new Map<string, THREE.Object3D[]>();
+      scene.traverse((o) => {
+        const m = (o as THREE.Mesh).material; if (!m) return;
+        all.push([o, o.layers.mask, o.frustumCulled]);
+        const k = [m].flat().map((x) => x.uuid).join() + o.castShadow + o.receiveShadow + !!(o as THREE.InstancedMesh).isInstancedMesh + !!(o as THREE.SkinnedMesh).isSkinnedMesh;
+        const l = kinds.get(k); if (l) l.push(o); else kinds.set(k, [o]);
+      });
+      const n = kinds.size + 7; let i = 0;
+      const mask = new Map(all.map(([o, l]) => [o, l]));
+      try {
+        for (const [o] of all) o.layers.mask = 0;
+        for (const l of kinds.values()) {
+          for (const o of l) { o.layers.mask = mask.get(o)!; o.frustumCulled = false; }
+          renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(sceneRT); renderer.clear(true, true, false); renderer.render(scene, camera);
+          for (const o of l) o.layers.mask = 0;
+          await pause(++i / n);
+        }
+        for (const _ of passes(0, ldr, true)) await pause(Math.min(1, ++i / n));
+      } finally { for (const [o, l, c] of all) { o.layers.mask = l; o.frustumCulled = c; } renderer.setRenderTarget(null); }
+    },
     capture(w: number, h: number): THREE.WebGLRenderTarget {
       const out = new THREE.WebGLRenderTarget(w, h, { depthBuffer: false, type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 4 });
       const flash = U.uFlash.value; U.uFlash.value = 0;

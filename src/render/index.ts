@@ -128,6 +128,7 @@ export const createRenderer: CreateRenderer = async (canvas) => {
         renderer.clear(false, true, true); overlay(renderer); renderer.autoClear = ac;
       }
     },
+    async warm(pause) { prepare(); renderer.getDrawingBufferSize(size); await post.warm(size.x, size.y, pause); },
     setQuality,
     setFocus: (d, s) => post.setFocus(d, s),
     stampFootprint: (x, z, yaw, foot, depth) => prints.stamp(x, z, yaw, foot, depth),

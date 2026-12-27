@@ -163,6 +163,8 @@ export interface RenderApi {
   update(dt: number, day: DayState, field: SnowField, focus: V3): void;
   /** Draws world + post. `overlay` is drawn after tone mapping (UI). */
   render(dt: number, overlay?: (r: THREE.WebGLRenderer) => void): void;
+  /** Builds every shader a frame needs, a piece at a time; `pause` gets 0..1 and is awaited between pieces. */
+  warm(pause: (done: number) => Promise<void>): Promise<void>;
   setQuality(q: 'high' | 'medium' | 'low'): void;
   setFocus(distance: number, strength: number): void;   // depth of field
   flash(strength: number): void;                        // camera flash / whiteout

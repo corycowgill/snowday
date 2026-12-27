@@ -3,7 +3,7 @@ import { boot } from './game/boot';
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const debug = import.meta.env.DEV || new URLSearchParams(location.search).has('debug');
 
-boot(canvas).then((game) => {
+Promise.resolve((window as unknown as { __introOn?: Promise<void> }).__introOn).then(() => boot(canvas)).then((game) => {
   const fit = () => game.resize(innerWidth, innerHeight, devicePixelRatio || 1);
   addEventListener('resize', fit); fit();
   if (debug) (window as unknown as { __game: unknown }).__game = game.debug();

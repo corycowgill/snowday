@@ -12,7 +12,7 @@ const CRATE = LAYOUT.find((p) => p.model === 'decor_crate')!;
 
 function glintTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 64;
-  const x = c.getContext('2d')!;
+  const x = c.getContext('2d', { willReadFrequently: true })!;
   const spot = (sx: number, sy: number, r: number, a: number) => {
     x.save(); x.translate(32, 32); x.scale(sx, sy);
     const g = x.createRadialGradient(0, 0, 0, 0, 0, r);
