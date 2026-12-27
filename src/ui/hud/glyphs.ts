@@ -23,7 +23,8 @@ const CREAM_SKIRT: RGB = [0.62, 0.53, 0.6], LIGHT: TextStyle = { ...BODY, shadow
 const BACKSPACE: Glyph = { k: 'Backspace', wide: 142 }; let building = false;
 /** Esc pauses while building, so `back` is Backspace there and Esc everywhere else. Mirrors src/game/input.ts. */
 export const setBuilding = (on: boolean) => { building = on; };
-const pick = (v: Verb, d: Device): Glyph => (d === 'gamepad' ? PAD[v] : v === 'back' && building ? BACKSPACE : KEYS[v]);
+const TOUCH: Partial<Record<Verb, Glyph>> = { move: { s: I.StickL }, look: { s: I.MouseMove }, primary: { s: I.Snowball }, lift: { s: I.Arrow }, pat: { s: I.Mitten }, scoop: { s: I.Flake }, bag: { s: I.Bag }, photo: { s: I.Camera } };
+const pick = (v: Verb, d: Device): Glyph => (d === 'touch' ? TOUCH[v] ?? { s: I.Round } : d === 'gamepad' ? PAD[v] : v === 'back' && building ? BACKSPACE : KEYS[v]);
 /** Any verb can be overridden with a literal key, e.g. Enter for menus. */
 export const glyphWidth = (v: Verb, d: Device, size = 50) => { const g = pick(v, d); return (g?.wide ?? (g?.s !== undefined ? 56 : 50)) * (size / 50); };
 /** Drawn centred at x,y. prog 0..1 winds a thread round the key. */

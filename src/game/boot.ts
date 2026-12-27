@@ -1,5 +1,6 @@
 import { createBus, type HudModel, type UIApi, type UIInput, type RenderApi } from '../core/contracts';
 import { Group, HalfFloatType, WebGLRenderTarget } from 'three';
+import { touchFirst } from '../core/canvas';
 import { DECOR } from '../core/decor';
 import { DAYS, dayStateAt } from '../core/day';
 import { Game, type Modules } from './game';
@@ -13,7 +14,7 @@ import { createWorld } from '../world';
 import { loadSave } from './storage';
 
 const LOADING = ['Finding mittens', 'Letting it snow', 'Building a yard', 'Zipping up the coat'];
-const idle: UIInput = { x: -1, y: -1, down: false, pressed: false, released: false, wheel: 0, nav: { x: 0, y: 0 }, ok: false, back: false, device: 'keyboard' };
+const idle: UIInput = { x: -1, y: -1, down: false, pressed: false, released: false, wheel: 0, nav: { x: 0, y: 0 }, ok: false, back: false, device: touchFirst() ? 'touch' : 'keyboard' };
 const frame = () => new Promise<void>((f) => { requestAnimationFrame(() => f()); });
 /** Set by index.html: resolves when the studio intro has ended, was skipped, or could not play. */
 const intro = (window as unknown as { __intro?: Promise<void> }).__intro;
@@ -22,7 +23,7 @@ const intro = (window as unknown as { __intro?: Promise<void> }).__intro;
 function bootModel(): HudModel {
   const save = loadSave();
   return {
-    phase: 'boot', device: 'keyboard', day: dayStateAt(DAYS[0], 9.6), dayIndex: 0, prompts: [], ball: null, snow: { kind: 'packing', wetness: 0.03, depth: 0.2, stick: 1 },
+    phase: 'boot', device: idle.device, day: dayStateAt(DAYS[0], 9.6), dayIndex: 0, prompts: [], ball: null, snow: { kind: 'packing', wetness: 0.03, depth: 0.2, stick: 1 },
     stamina: 1, handful: 0, stack: null, bag: [], bagIndex: 0, score: { total: 0, size: 0, style: 0, build: 0 }, toast: null, markers: [], tutorial: null, results: null,
     survival: null, settings: save.settings, bestScores: save.best, canContinue: false,
   };
@@ -32,6 +33,7 @@ function bootModel(): HudModel {
 export async function boot(canvas: HTMLCanvasElement): Promise<Game> {
   const bus = createBus();
   const render = await createRenderer(canvas);
+  render.setQuality(loadSave().settings.quality); // now, or every material compiles for the wrong one first
   const r = render.renderer, mark = (n: string) => performance.mark(`boot:${n}:${r.info.programs?.length ?? 0}`); // read by tools/boot-time.mjs
   mark('renderer');
   // the yard loads while the loading screen itself is still compiling

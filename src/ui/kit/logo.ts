@@ -1,4 +1,5 @@
 /** Bakes the title lettering into distance and height fields so the shader can sew, stuff and light it. */
+import { canvas2d } from '../../core/canvas';
 import * as THREE from 'three';
 import { rng } from './noise';
 
@@ -39,7 +40,7 @@ export const LOGO = { w: 1152, h: 560, split: 0.558, p0: 0, p1: 0 };
 export async function bakeLogo(): Promise<THREE.DataTexture> {
   const face = new FontFace('SBDTitle', `url(${import.meta.env.BASE_URL}fonts/Chango-Regular.woff)`);
   await face.load(); document.fonts.add(face);
-  const { w, h } = LOGO, cv = new OffscreenCanvas(w, h), g = cv.getContext('2d', { willReadFrequently: true })!;
+  const { w, h } = LOGO, { g } = canvas2d(w, h);
   g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.strokeStyle = '#fff';
   const row = (s: string, size: number, cx: number, base: number, gap: number, tilt: number[], lift: number[], fat: number) => {
     g.font = `${size}px SBDTitle`; g.lineWidth = fat;

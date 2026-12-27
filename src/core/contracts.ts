@@ -201,13 +201,15 @@ export interface KidView {                   // src/character: createKid(render,
 }
 
 // ───────────────────────── input (src/game) and UI (src/ui: createUI)
-export type Device = 'keyboard' | 'gamepad';
+export type Device = 'keyboard' | 'gamepad' | 'touch';
 export type Verb = 'move' | 'look' | 'primary' | 'lift' | 'pat' | 'scoop' | 'flatten' | 'shave' | 'ramp' | 'bag' | 'photo' | 'pause' | 'run' | 'back' | 'next' | 'prev' | 'rotate' | 'remove';
 export interface Prompt { verb: Verb; label: string; hold?: boolean; progress?: number; disabled?: boolean }
 export interface UIInput {
   x: number; y: number;                      // pointer, CSS px
   down: boolean; pressed: boolean; released: boolean; wheel: number;
   nav: { x: number; y: number }; ok: boolean; back: boolean; device: Device;
+  /** unit: virtual units per CSS px, filled in by the UI. Stick origin in CSS px, dx and dy in stick radii. */
+  touch?: { stick: { on: boolean; x: number; y: number; dx: number; dy: number }; verbs: ReadonlySet<Verb>; unit: number };
 }
 export interface HudModel {
   phase: GamePhase; device: Device; day: DayState; dayIndex: number;
@@ -251,6 +253,8 @@ export interface UIApi {
   /** Full-screen wipe. cb runs while the screen is fully covered. */
   transition(kind: TransitionKind, cb: () => void | Promise<void>): Promise<void>;
   setLoading(progress: number, label: string): void;
+  /** What a finger at this point (CSS px) would press: a verb, some other widget, or nothing. */
+  touchAt(x: number, y: number): Verb | 'ui' | null;
   resize(w: number, h: number, dpr: number): void;
 }
 

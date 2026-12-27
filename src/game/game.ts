@@ -11,6 +11,7 @@ import { Hints, Narrator } from './narrator';
 import { Pickups } from './pickups';
 import { Player } from './player';
 import { Quality } from './quality';
+import { Rumble } from './rumble';
 import { Sequences } from './sequences';
 import { loadSave, writeSave } from './storage';
 import { Tutorial } from './tutorial';
@@ -25,6 +26,7 @@ export class Game {
   readonly save = loadSave();
   phase: GamePhase = 'boot'; day: DayState = dayStateAt(DAYS[0], 9.6); dayIndex = 0;
   readonly input: Input; readonly rig: CameraRig; readonly narrator: Narrator; readonly hints: Hints; readonly player: Player; readonly pickups: Pickups;
+  private readonly rumble: Rumble;
   readonly decorator: Decorator; readonly seq: Sequences; readonly tutorial: Tutorial; readonly hud: Hud; readonly quality: Quality;
   bag = new Map<string, number>(); bagList: { id: string; count: number }[] = [];
   stats = freshStats(); photoHold = 0; photoTex: THREE.Texture | null = null;
@@ -36,10 +38,11 @@ export class Game {
     this.input = new Input(canvas); this.rig = new CameraRig(m.render.camera); this.narrator = new Narrator(m.bus); this.hints = new Hints(this.narrator);
     this.player = new Player(this); this.pickups = new Pickups(this); this.decorator = new Decorator(this); this.seq = new Sequences(this);
     this.tutorial = new Tutorial(this, (skipped) => { this.save.tutorialDone = true; this.persist(); if (skipped) this.narrator.say('skip', 0); });
-    this.hud = new Hud(this); this.quality = new Quality(m.render, () => this.save.settings.quality);
+    this.hud = new Hud(this); this.quality = new Quality(m.render, () => this.save.settings.quality); this.rumble = new Rumble(m.bus, this.input, () => this.save.settings.shake);
     this.dayIndex = clamp(Math.floor(this.save.lastDay), 0, DAYS.length - 1);
     m.ui.onAction = (a) => this.action(a);
     m.ui.onCue = (c) => { const { type, ...e } = c; this.bus.emit(type, e as never); };
+    this.input.touchAt = (x, y) => m.ui.touchAt(x, y);
     this.input.onGesture = () => this.audio.unlock();
     this.input.onLost = () => { if (this.phase === 'build' || this.phase === 'decorate') this.pause(); };
     this.wire(); this.applySettings();
@@ -176,10 +179,11 @@ export class Game {
     input.poll(dt, this.width, this.height);
     if (this.phase === 'paused' && input.padMenu()) this.action({ type: 'resume' });
     else if (this.phase === 'build' && !this.busy && input.take('pause')) { this.pause(); input.ui.back = false; }
-    else if (this.phase === 'decorate') { if (input.padMenu()) this.pause(); if (input.take('back') || input.take('bag')) { input.ui.back = false; this.leaveDecorate(); } }
+    else if (this.phase === 'decorate') { if (input.padMenu() || input.take('pause')) this.pause(); if (input.take('back') || input.take('bag')) { input.ui.back = false; this.leaveDecorate(); } }
     if (this.busy) input.ui.pressed = input.ui.ok = input.ui.back = false;
     this.overUI = this.ui.update(dt, this.hud.m, input.ui);
     if (this.overUI) input.mute('primary');
+    if (input.device === 'touch' && this.height > this.width && this.width < 500) this.pause(); // held upright: the UI asks for a turn
     if (this.saveT > 0 && (this.saveT -= dt) <= 0) this.persist();
 
     if (this.phase !== 'paused') {
@@ -226,7 +230,7 @@ export class Game {
       if (input.take('bag') && player.state !== 'ramp') { this.openBag(); if (this.phase !== 'build') return; }
       this.photoKey(dt); if (this.phase !== 'build') return;
     }
-    const v = sim.player.vel, sp = Math.hypot(v.x, v.z), pad = input.device === 'gamepad';
+    const v = sim.player.vel, sp = Math.hypot(v.x, v.z), pad = input.device !== 'keyboard'; // no hand free for the camera while pushing, so it follows
     rig.steer(input.look.x, input.look.y, dt, pad && sp > 0.5 && Math.abs(input.move.x) < 0.9 && input.move.y > -0.2 ? Math.atan2(v.x, v.z) : null, aiming ? 0.42 : null, aiming ? 0.35 : 1);
     player.update(dt);
     const b = player.heldBall, near = player.near, T = player.targets;
@@ -240,6 +244,7 @@ export class Game {
     this.snow.setGhost(player.preview, b?.radius ?? 0);
     this.snow.highlight(player.state === 'free' ? player.targets.ball : null);
     this.snow.setRamp?.(player.state === 'ramp' ? player.ramp.from : null, player.state === 'ramp' ? player.ramp.to : null);
+    this.rumble.update(dt, player, sp);
     this.tutorial.update(dt); this.clock(dt * this.tutorial.clockScale); this.watch(dt);
   }
   private swingSide = 1;
@@ -308,5 +313,5 @@ export class Game {
       },
     };
   }
-  dispose() { this.off.forEach((f) => f()); this.input.dispose(); this.pickups.reset(false); this.photoTex?.dispose(); this.sim.dispose(); }
+  dispose() { this.rumble.dispose(); this.off.forEach((f) => f()); this.input.dispose(); this.pickups.reset(false); this.photoTex?.dispose(); this.sim.dispose(); }
 }

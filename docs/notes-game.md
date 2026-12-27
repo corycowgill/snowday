@@ -26,6 +26,11 @@ input → UI (with last frame's model) → phase logic and player intents → `s
 - Score = (size + build + style) x survival (0.7 at noon or earlier, 1.5 at 20:00). Stars come from `DayConfig.goals`.
 - Quality steps down after 4 s above 23.5 ms and tries going back up twice. The saved setting is the ceiling and is never changed.
 
+## Touch
+- `input.ts` gives every finger one job when it lands: UI, a verb button, stick, look, or aim (dressing). `ui.touchAt` says what is drawn there; the buttons are the prompts (`src/ui/hud/touch.ts`), each verb with a home spot.
+- Screens under 500 px on the short side count as phones: HUD zoom 1.3, bigger menu buttons, Medium picture by default on touch.
+- iPhones cannot filter 32-bit float textures (`SurfaceTex.half`), older ones lack OffscreenCanvas (`core/canvas.ts`) and Ogg (`audio/*.m4a`). `tools/touch.mjs` takes all three away from Chrome.
+
 ## Testing
 `window.__game` exists in dev or with `?debug`: `sim state player model day stats game setHour spawn(x,z,r) buildDemo('good'|'sloppy'|'huge') decorateDemo(items?) gotoPhase(phase, day?)`.
 - `node tools/playthrough.mjs [url] [--day=0] [--quick] [--headed]` plays a full day with real input and prints timings, fps, errors.

@@ -16,11 +16,11 @@ export const wetToDial = (w: number) => { for (let i = 0; i < 4; i++) if (w < B[
 /** What is under your boots. */
 export class SnowGauge {
   private n = new Spring(0.3, 90, 9); private pop = new Spring(1, 220, 13); private name = new Label('num'); private tip = new Label('body'); private last = -1;
-  draw(c: Ctx, s: HudModel['snow'], show: number) {
+  draw(c: Ctx, s: HudModel['snow'], show: number, top: number | null = null) {
     if (show < 0.01 || !s) return; const { p, dt } = c, k = kindOf(s.kind); this.name.set(k.name); this.tip.set(s.depth < 0.03 ? 'Bare ground' : k.tip);
     if (this.last !== k.i) { if (this.last >= 0) this.pop.kick(3); this.last = k.i; }
     const q = this.pop.step(dt, 1), a = this.n.step(dt, wetToDial(s.wetness)) + Math.sin(c.t * 7) * 0.003;
-    p.push(c.x0 + 122, c.y1 - 128 + (1 - show) * 330, 0, 2 - q, q);
+    if (top === null) p.push(c.x0 + 122, c.y1 - 128 + (1 - show) * 330, 0, 2 - q, q); else p.push(top, c.y0 + 78 - (1 - show) * 330, 0, (2 - q) * 0.74, q * 0.74); // on touch the corner belongs to the thumb
     p.patch(0, 0, 228, 228, BADGE, 2, C.plum); p.scene(1, 0, 0, 194, 194, C.tomato, C.steel, C.cream, a, k.i, 14, 0, 0, 0, 0, 0, 6);
     p.tape(0, 56, 276, 62, RIBBON, 2, 1, k.col); p.text(this.name, 0, 56, this.name.width > 4.3 ? 34 : 38, NUM, 0.5); p.text(this.tip, 0, 104, 23, BODY_OUT, 0.5);
     p.pop();

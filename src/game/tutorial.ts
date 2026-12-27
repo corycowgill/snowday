@@ -48,7 +48,7 @@ export class Tutorial {
     const s = STEPS[this.i], v = this.view;
     v.step = this.i + 1; v.title = s.title; v.verb = s.verb;
     v.text = typeof s.text === 'string' ? s.text : s.text(this.g);
-    if (this.i === 0) v.text += this.g.input.device === 'gamepad' ? ' (Hold B to skip lessons.)' : ' (Hold Backspace to skip lessons.)';
+    if (this.i === 0) v.text += this.g.input.device === 'touch' ? ' (Hold this card to skip lessons.)' : this.g.input.device === 'gamepad' ? ' (Hold B to skip lessons.)' : ' (Hold Backspace to skip lessons.)';
     return v;
   }
 }

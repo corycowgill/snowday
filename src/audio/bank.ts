@@ -13,9 +13,16 @@ export interface Bank { sfx: AudioBuffer; music: AudioBuffer }
 /** Decodes through an offline context, so nothing touches the real one before the first gesture. */
 export async function loadBank(): Promise<Bank> {
   const get = async (name: BankName) => {
-    const res = await fetch(`${import.meta.env.BASE_URL}audio/${name}.ogg`);
-    if (!res.ok) throw new Error(`audio/${name}.ogg: ${res.status}`);
-    return new OfflineAudioContext(1, 1, RATE).decodeAudioData(await res.arrayBuffer());
+    // older Safari cannot open Ogg
+    const ogg = !!new Audio().canPlayType('audio/ogg; codecs=opus'); let why: unknown;
+    for (const ext of ogg ? ['ogg', 'm4a'] : ['m4a', 'ogg']) {
+      try {
+        const res = await fetch(`${import.meta.env.BASE_URL}audio/${name}.${ext}`);
+        if (!res.ok) throw new Error(`audio/${name}.${ext}: ${res.status}`);
+        return await new OfflineAudioContext(1, 1, RATE).decodeAudioData(await res.arrayBuffer());
+      } catch (e) { why = e; }
+    }
+    throw why;
   };
   const [sfx, music] = await Promise.all([get('sfx'), get('music')]);
   return { sfx, music };

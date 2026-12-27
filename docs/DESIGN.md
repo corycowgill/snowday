@@ -40,20 +40,20 @@ Type: **Chango** for the title and big numbers, **Grandstander** (600–800) for
 Motion: things land with weight, squash and settle (spring physics). Transitions: a jacket **zipper** closing and opening over the screen; a **snowball** splatting the lens and sliding off; **frost** creeping in from the edges; an **iris** in the shape of a mitten.
 
 ## Controls
-| | Keyboard + mouse | Gamepad |
-|---|---|---|
-| Move / look | WASD / mouse | sticks |
-| Run | Shift | L3 or LT |
-| Start ball, grab/push ball (hold), place, stick on | LMB | A |
-| Lift / set down | E | X |
-| Pat (hold) | RMB | RT |
-| Scoop snow / pack joint | F | Y |
-| Flatten crown | Q | LB |
-| Shave | C | D-pad down |
-| Plank ramp | R | RB |
-| Decorating bag | Tab | D-pad up |
-| Photo (finish) | P | View |
-| Pause | Esc | Menu |
+| | Keyboard + mouse | Gamepad | Touch |
+|---|---|---|---|
+| Move / look | WASD / mouse | sticks | left thumb anywhere on the left / swipe the rest, also with the thumb that holds a button |
+| Run | Shift | L3 or LT | push the stick past its ring |
+| Start ball, grab/push ball (hold), place, stick on | LMB | A | big red button; when dressing, tap the snow or drag and press it |
+| Lift / set down | E | X | its own button, shown when it can be used |
+| Pat (hold) | RMB | RT | its own button, shown when it can be used |
+| Scoop snow / pack joint | F | Y | its own button, shown when it can be used |
+| Flatten crown | Q | LB | its own button, shown when it can be used |
+| Shave | C | D-pad down | its own button, shown when it can be used |
+| Plank ramp | R | RB | its own button, shown when it can be used |
+| Decorating bag | Tab | D-pad up | button at the top, or "Dress up" beside the snowman |
+| Photo (finish) | P | View | its own button, shown when it can be used |
+| Pause | Esc | Menu | button at the top |
 
 ## Engineering rules
 - TypeScript, three 0.187 WebGLRenderer, rapier3d-compat, `postprocessing`, `n8ao`, `troika-three-text`. No new runtime dependency without a strong reason.

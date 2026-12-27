@@ -1,4 +1,5 @@
 /** The embroidered icon sheet: 8x8 cells of 256 px. Rows 5-6 hold three 2x2 day illustrations. */
+import { canvas2d } from '../../core/canvas';
 import * as THREE from 'three';
 import { blob, circ, hem, knot, line, poly, rect, sew, star, type Pt } from './embroider';
 export const enum I {
@@ -81,9 +82,9 @@ export const SCENE_CELL = [40, 42, 44];
 
 /** Baked a few icons per call so nothing stalls. Returns true when finished. */
 export class IconSheet {
-  readonly cv = new OffscreenCanvas(2048, 2048); readonly tex: THREE.CanvasTexture; private g: G; private jobs: (() => void)[] = [];
+  private c2 = canvas2d(2048, 2048); readonly cv = this.c2.cv; readonly tex: THREE.CanvasTexture; private g: G; private jobs: (() => void)[] = [];
   constructor() {
-    this.g = this.cv.getContext('2d', { willReadFrequently: true })!; this.tex = new THREE.CanvasTexture(this.cv as unknown as HTMLCanvasElement); this.tex.premultiplyAlpha = true; this.tex.generateMipmaps = true; this.tex.minFilter = THREE.LinearMipmapLinearFilter; this.tex.anisotropy = 4;
+    this.g = this.c2.g; this.tex = new THREE.CanvasTexture(this.cv as unknown as HTMLCanvasElement); this.tex.premultiplyAlpha = true; this.tex.generateMipmaps = true; this.tex.minFilter = THREE.LinearMipmapLinearFilter; this.tex.anisotropy = 4;
     const cell = (i: number, n: number, f: (g: G) => void) => this.jobs.push(() => { const g = this.g; g.save(); g.beginPath(); g.rect((i % 8) * 256, Math.floor(i / 8) * 256, 256 * n, 256 * n); g.clip(); g.translate((i % 8) * 256, Math.floor(i / 8) * 256); g.scale(2.56, 2.56); f(g); g.restore(); });
     for (const k in DRAW) { const f = DRAW[k as unknown as I]!; cell(+k, 1, (g) => { g.translate(4, 4); g.scale(0.92, 0.92); f(g); }); } SCENES.forEach((f, i) => cell(SCENE_CELL[i], 2, f));
   }

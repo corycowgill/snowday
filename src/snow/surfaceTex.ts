@@ -14,13 +14,16 @@ for (let j = 0; j < H; j++) { const t = (j / (H - 1)) * Math.PI; cosT[j] = Math.
 const wide = new Float32Array(W * SURF_H), full = new Float32Array(W * H);
 
 export class SurfaceTex {
+  /** iPhones cannot filter 32-bit floats; set before the first ball exists */
+  static half = false;
+  private half = SurfaceTex.half ? new Uint16Array(W * H * 4) : null;
   readonly tex: THREE.DataTexture;
   /** what is on screen now; eases toward the sim's surface so dents and pats animate in */
   readonly shown = new Float32Array(SURF_N).fill(1);
   private data = new Float32Array(W * H * 4);
   private version = -1; private moving = true; private first = true;
   constructor() {
-    this.tex = new THREE.DataTexture(this.data, W, H, THREE.RGBAFormat, THREE.FloatType);
+    this.tex = new THREE.DataTexture(this.half ?? this.data, W, H, THREE.RGBAFormat, this.half ? THREE.HalfFloatType : THREE.FloatType);
     this.tex.wrapS = THREE.RepeatWrapping; this.tex.wrapT = THREE.ClampToEdgeWrapping;
     this.tex.minFilter = this.tex.magFilter = THREE.LinearFilter;
     this.tex.generateMipmaps = false;
@@ -34,6 +37,7 @@ export class SurfaceTex {
     if (mx * (1 - k) < 4e-4) { s.set(src); this.moving = false; }
     this.first = false;
     this.bake();
+    if (this.half) for (let i = 0; i < this.half.length; i++) this.half[i] = THREE.DataUtils.toHalfFloat(this.data[i]);
     this.tex.needsUpdate = true;
   }
   private bake() {

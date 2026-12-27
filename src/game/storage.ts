@@ -1,4 +1,5 @@
 import type { Settings } from '../core/contracts';
+import { touchFirst } from '../core/canvas';
 const KEY = 'snow-big-deal.v1';
 export interface Save {
   settings: Settings;
@@ -7,7 +8,7 @@ export interface Save {
   lastDay: number;
 }
 const fresh = (): Save => ({
-  settings: { music: 0.6, sfx: 0.8, quality: 'high', invertY: false, sensitivity: 1, shake: true },
+  settings: { music: 0.6, sfx: 0.8, quality: touchFirst() ? 'medium' : 'high', invertY: false, sensitivity: 1, shake: true },
   best: {}, tutorialDone: false, lastDay: 0,
 });
 export function loadSave(): Save {

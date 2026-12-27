@@ -12,6 +12,7 @@ import { Ghost } from './ghost';
 import { Lumps, Splats } from './lumps';
 import { depthSeen } from './noise3d';
 import { Particles } from './particles';
+import { SurfaceTex } from './surfaceTex';
 import { PlankView } from './plank';
 import { Drops, Puddle, reflSphere, reflUniforms, setReflections } from './water';
 
@@ -25,6 +26,7 @@ export const createSnowView: CreateSnowView = async (render, world, bus) => {
   const views = new Map<number, BallView>(), glow = new Map<number, number>();
   let field: SimApi['field'] | null = null, refDepth = 0.26;
   const floor = (x: number, z: number) => groundHeight(x, z) + (field ? depthSeen(field.sample(x, z).depth, refDepth) : 0);
+  SurfaceTex.half = !render.renderer.extensions.has('OES_texture_float_linear');
   const particles = new Particles(render), splats = new Splats(render);
   const lumps = new Lumps(render, (c) => { if (c.radius > 0.03) fx.splat(c.pos.x, c.pos.z, c.radius * 1.9); });
   const drops = new Drops(render, (x, y, z, s, v) => fx.land(x, y, z, s, v));

@@ -39,7 +39,7 @@ export class Bag {
     const k = this.swap.step(dt, 1), nw = this.name.width * 42, bw = this.blurb.width * 27, tw = Math.max(nw + this.pts.width * 32 + 26, bw) + 72; let ew = 0; for (const e of EFFECT) if (e.f(d)) ew += L(e.l).width * 23 + 78;
     const tot = tw + (ew ? ew + 8 : 0); p.push(-tot / 2 + tw / 2, y, 0, k, 2 - k); p.patch(0, 0, tw, 112, PATCH, 43, C.plum, C.marigold); p.text(this.name, -tw / 2 + 34, -20, 42, NUM); p.text(this.pts, -tw / 2 + 34 + nw + 20, -17, 32, NUM, 0, 1, C.marigold); p.text(this.blurb, -tw / 2 + 34, 26, 27, BODY); p.pop();
     let x = -tot / 2 + tw + 14; for (const e of EFFECT) if (e.f(d)) { const q = L(e.l).width * 23 + 66; p.push(x + q / 2, y + 10, 0, k, k); p.tape(0, 0, q, 46, LABEL, 3); p.sprite(e.i, -q / 2 + 27, 0, 50); p.text(L(e.l), -q / 2 + 54, 1, 23, INK); p.pop(); x += q + 12; }
-    glyph(p, 'prev', m.device, -w / 2 + 22, 2, 58); glyph(p, 'next', m.device, w / 2 - 22, 2, 58);
+    if (m.device !== 'touch') { glyph(p, 'prev', m.device, -w / 2 + 22, 2, 58); glyph(p, 'next', m.device, w / 2 - 22, 2, 58); }
   }
 }
 const ITEM = { ...PATCH, r: 26, edgeW: 7, shadow: 0.5 }, COUNT = { ...BADGE, edgeW: 4.5, shadow: 0.3 }, BID = Array.from({ length: 24 }, (_, i) => `bag${i}`), ACT = { type: 'bagSelect' as const, index: 0 };

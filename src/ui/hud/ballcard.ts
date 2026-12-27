@@ -15,10 +15,10 @@ export class BallCard {
   private cap = [new Label('body', 'Packed'), new Label('body', 'Round'), new Label('body', 'Across')]; private val = [new NumLabel('num', (v) => `${v}%`), new NumLabel('num', (v) => `${v}%`), new NumLabel('num', (v) => `${v} cm`)];
   
   private mark = new Spring(0, 160, 15); private show = new Spring(0, 170, 19); private held: B | null = null; private pack = 0; private round = 0; private wob = new Spring(1, 240, 12); private lastKind = '';
-  draw(c: Ctx, ball: B | null, want: boolean) {
+  draw(c: Ctx, ball: B | null, want: boolean, top: number | null = null) {
     if (ball) this.held = ball; const b = this.held, s = this.show.step(c.dt, ball && want ? 1 : 0); if (!b || s < 0.01) return;
     const { p, dt } = c, w = 452, h = 270, k = LIFT[b.lift?.kind ?? 'easy'] ?? LIFT.easy; if (this.lastKind !== k.t) { this.lastKind = k.t; this.wob.kick(4); }
-    p.push(c.x1 - w / 2 + 6, c.y1 - h / 2 + 2 + (1 - s) * (h + 120), (1 - s) * 0.12);
+    if (top === null) p.push(c.x1 - w / 2 + 6, c.y1 - h / 2 + 2 + (1 - s) * (h + 120), (1 - s) * 0.12); else p.push(c.x1 - w * 0.38 + 6 + (1 - s) * (w + 120), top + h * 0.38, (1 - s) * 0.12, 0.76);
     p.puffer(0, 0, w, h, PLUM_FLAT, 3); 
     // state label sewn over the top edge
     this.state.set(b.stateLabel || 'Snowball'); const sw = this.state.width * 26 + 46; p.push(-w / 2 + 34 + sw / 2, -h / 2 + 2, -0.025); p.tape(0, 0, sw, 42, LABEL, 4); p.text(this.state, 0, 1, 26, INK, 0.5); p.pop();

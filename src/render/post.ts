@@ -143,7 +143,7 @@ export function createPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
         const k = [m].flat().map((x) => x.uuid).join() + o.castShadow + o.receiveShadow + !!(o as THREE.InstancedMesh).isInstancedMesh + !!(o as THREE.SkinnedMesh).isSkinnedMesh;
         const l = kinds.get(k); if (l) l.push(o); else kinds.set(k, [o]);
       });
-      const n = kinds.size + 7; let i = 0;
+      const n = kinds.size + 7, out = ldr.clone(); let i = 0; // SMAA reads ldr, so the last pass needs somewhere else to go
       const mask = new Map(all.map(([o, l]) => [o, l]));
       try {
         for (const [o] of all) o.layers.mask = 0;
@@ -153,8 +153,8 @@ export function createPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, ca
           for (const o of l) o.layers.mask = 0;
           await pause(++i / n);
         }
-        for (const _ of passes(0, ldr, true)) await pause(Math.min(1, ++i / n));
-      } finally { for (const [o, l, c] of all) { o.layers.mask = l; o.frustumCulled = c; } renderer.setRenderTarget(null); }
+        for (const _ of passes(0, out, true)) await pause(Math.min(1, ++i / n));
+      } finally { for (const [o, l, c] of all) { o.layers.mask = l; o.frustumCulled = c; } renderer.setRenderTarget(null); out.dispose(); }
     },
     capture(w: number, h: number): THREE.WebGLRenderTarget {
       const out = new THREE.WebGLRenderTarget(w, h, { depthBuffer: false, type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 4 });

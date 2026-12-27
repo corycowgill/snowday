@@ -10,6 +10,8 @@ export interface Ctx {
   W: number; H: number;
   /** safe area: x0..x1 is limited to 21:9 */
   x0: number; x1: number; y0: number; y1: number;
+  /** a phone: buttons and type need to be bigger than the layout says */
+  small: boolean;
   act(a: UIAction): void;
 }
 export const SAFE = 44;
