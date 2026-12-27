@@ -1,0 +1,47 @@
+/** All the short, dry things the game says. */
+export type Tone = 'good' | 'warn' | 'bad';
+export type Line = [title: string, detail: string, tone: Tone];
+export const SAY = {
+  tooDry: ['Too powdery', 'It will not stick. Find a sunny patch.', 'warn'],
+  noSnow: ['Bare grass', 'You already used this bit. Move along.', 'warn'],
+  slush: ['That is soup', 'Slush will not hold. Try some shade.', 'warn'],
+  crowded: ['No elbow room', 'Step away from the snowman first.', 'warn'],
+  heavy: ['Too heavy', 'Shave it or ramp it.', 'warn'],
+  tired: ['Arms like noodles', 'Catch your breath, then try again.', 'warn'],
+  liftFail: ['Nope', 'Your arms have resigned.', 'bad'],
+  carryFail: ['Butterfingers', 'Out of puff. Rest a second.', 'bad'],
+  noStack: ['Nothing to dress', 'Make a snowball first.', 'warn'],
+  noPhoto: ['Nothing to photograph', 'The yard is nice, but still.', 'warn'],
+  emptyBag: ['Bag is empty', 'The crate by the house is full of stuff.', 'warn'],
+  tooFar: ['Closer', 'Your arms are only so long.', 'warn'],
+  noRamp: ['No ramp job here', 'Bring a ball near your snowman.', 'warn'],
+  rampLost: ['It rolled back', 'Push and keep pushing.', 'bad'],
+  tooHigh: ['Too tall for you', 'That is what the plank is for.', 'warn'],
+  tooBig: ['Too big up there', 'The ball below would sulk. And crack.', 'warn'],
+  crumble: ['It crumbled', 'Dry snow, gentle hands.', 'bad'],
+  crush: ['Squashed', 'Too much on top of too little.', 'bad'],
+  collapse: ['Timber!', 'Pack the joints next time.', 'bad'],
+  jointRed: ['It is wobbling', 'Pack snow into the red joint.', 'warn'],
+  log: ['That is a log', 'Turn while you roll.', 'warn'],
+  thaw1: ['Warming up', 'The sun means business now.', 'warn'],
+  thaw2: ['Drip, drip', 'Best be dressing it soon.', 'warn'],
+  thaw3: ['Last call', 'Photo time is nearly here.', 'bad'],
+  crate: ['Jackpot', 'Hats, coal, buttons. Press on.', 'good'],
+  ice: ['Whoops', 'Ice. Every time.', 'warn'],
+  revealed: ['Eyes peeled', 'Useful junk is marked.', 'good'],
+  fell: ['Something fell off', 'Go and pick it up.', 'warn'],
+  skip: ['Know-it-all', 'Fine. No more tips.', 'good'],
+} satisfies Record<string, Line>;
+export const MILES = {
+  first: ['Snowball!', 'Every giant starts small.'],
+  big: ['Proper boulder', 'Knee high and rising.'],
+  huge: ['Absolute unit', 'You will not be lifting that.'],
+  two: ['Two high', 'It has shoulders.'],
+  three: ['That is a snowman', 'Legally speaking.'],
+  four: ['Four?!', 'Someone call the council.'],
+  tall: ['Taller than you', 'It is looking down already.'],
+  giant: ['Two metres', 'Planes have been warned.'],
+  dressed: ['Looking sharp', 'Five things on. Keep going.'],
+  dead: ['Dead centre', 'Suspiciously good stacking.'],
+} satisfies Record<string, [string, string]>;
+export const FELL_LINES = ['Mind the gap', 'Gravity: 1, you: 0', 'That was art'];

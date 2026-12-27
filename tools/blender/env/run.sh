@@ -1,0 +1,3 @@
+#!/bin/sh
+# sh tools/blender/env/run.sh trees house:bench ...
+cd "$(dirname "$0")/../../.." && timeout 580 blender -b --factory-startup -P tools/blender/env/build.py -- "$@" 2>&1 | grep -E "env\]|Error|error|File|swing limb"
